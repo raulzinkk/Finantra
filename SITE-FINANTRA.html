@@ -1,0 +1,1061 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finanzy — Seu Organizador Financeiro com IA</title>
+  <meta name="description" content="Finanzy é o aplicativo de organização financeira pessoal com Inteligência Artificial. Controle seus ganhos, gastos e economize mais com o assistente EcoFin AI." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #08090d;
+      --surface: #10121a;
+      --surface2: #171a25;
+      --border: rgba(255,255,255,0.08);
+      --border-bright: rgba(108,99,255,0.4);
+      --primary: #6c63ff;
+      --primary-glow: rgba(108,99,255,0.25);
+      --primary-light: #a89dff;
+      --green: #22d3a5;
+      --coral: #ff6b6b;
+      --text: #f0f0f8;
+      --text-muted: rgba(240,240,248,0.5);
+      --text-dim: rgba(240,240,248,0.3);
+      --radius: 16px;
+      --radius-sm: 8px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ============ GRID BACKGROUND ============ */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(108,99,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(108,99,255,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ============ GLOW ORBS ============ */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.35;
+    }
+    .orb-1 { width: 500px; height: 500px; background: #6c63ff; top: -150px; left: -100px; }
+    .orb-2 { width: 400px; height: 400px; background: #22d3a5; bottom: 10%; right: -100px; }
+    .orb-3 { width: 300px; height: 300px; background: #ff6b6b; top: 40%; left: 60%; }
+
+    /* ============ NAVBAR ============ */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 40px;
+      background: rgba(8,9,13,0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .logo-badge {
+      width: 36px;
+      height: 36px;
+      border: 1.5px solid var(--primary);
+      border-radius: var(--radius-sm);
+      background: var(--primary-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 11px;
+      color: var(--primary);
+      letter-spacing: 0.5px;
+    }
+
+    .logo-name {
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 2px;
+      color: var(--text);
+    }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      background: var(--primary);
+      color: white;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-cta::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: white;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .nav-cta:hover::before { opacity: 0.1; }
+    .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 24px var(--primary-glow); }
+
+    /* ============ MAIN SECTIONS ============ */
+    section {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ============ HERO ============ */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 24px 80px;
+    }
+
+    .hero-inner {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border: 1px solid var(--border-bright);
+      background: var(--primary-glow);
+      border-radius: 100px;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--primary-light);
+      margin-bottom: 32px;
+      letter-spacing: 1px;
+    }
+
+    .hero-badge span { animation: pulse-dot 2s infinite; }
+    @keyframes pulse-dot {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    h1 {
+      font-size: clamp(42px, 7vw, 78px);
+      font-weight: 700;
+      line-height: 1.08;
+      margin-bottom: 24px;
+      letter-spacing: -1.5px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #a89dff 0%, #6c63ff 40%, #22d3a5 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 18px;
+      color: var(--text-muted);
+      max-width: 560px;
+      margin: 0 auto 48px;
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 36px;
+      background: var(--primary);
+      color: white;
+      border-radius: var(--radius);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 40px var(--primary-glow);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 15px 28px;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-bright);
+      color: var(--text);
+      background: var(--primary-glow);
+    }
+
+    /* ============ STATS STRIP ============ */
+    .stats-strip {
+      padding: 0 24px 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      flex-wrap: wrap;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 20px 48px;
+      border-right: 1px solid var(--border);
+    }
+
+    .stat-item:last-child { border-right: none; }
+
+    .stat-value {
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--primary-light);
+      font-family: 'Space Mono', monospace;
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* ============ MOCKUP ============ */
+    .mockup-section {
+      padding: 0 24px 100px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .mockup-container {
+      position: relative;
+      display: inline-block;
+    }
+
+    .phone-frame {
+      width: 280px;
+      height: 560px;
+      background: var(--surface);
+      border: 2px solid var(--border-bright);
+      border-radius: 40px;
+      overflow: hidden;
+      position: relative;
+      box-shadow:
+        0 0 0 8px rgba(108,99,255,0.05),
+        0 40px 100px rgba(0,0,0,0.6),
+        0 0 80px rgba(108,99,255,0.15);
+    }
+
+    .phone-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top;
+    }
+
+    .phone-notch {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90px;
+      height: 26px;
+      background: var(--bg);
+      border-radius: 100px;
+      z-index: 2;
+    }
+
+    .mockup-float-card {
+      position: absolute;
+      background: var(--surface2);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      backdrop-filter: blur(10px);
+      white-space: nowrap;
+      animation: float-card 4s ease-in-out infinite;
+    }
+
+    .mockup-float-card.left {
+      left: -140px;
+      top: 100px;
+      animation-delay: 0s;
+    }
+
+    .mockup-float-card.right {
+      right: -140px;
+      top: 250px;
+      animation-delay: 1.5s;
+    }
+
+    @keyframes float-card {
+      0%,100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .float-label { font-size: 11px; color: var(--text-muted); font-family: 'Space Mono', monospace; }
+    .float-value { font-size: 18px; font-weight: 700; color: var(--text); margin-top: 2px; }
+    .float-value.green { color: var(--green); }
+    .float-value.coral { color: var(--coral); }
+
+    /* ============ FEATURES ============ */
+    .features {
+      padding: 100px 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      display: inline-block;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--primary);
+      border: 1px solid var(--border-bright);
+      padding: 5px 14px;
+      border-radius: 100px;
+      margin-bottom: 20px;
+      background: var(--primary-glow);
+    }
+
+    h2 {
+      font-size: clamp(28px, 4vw, 46px);
+      font-weight: 700;
+      letter-spacing: -1px;
+      margin-bottom: 16px;
+      line-height: 1.15;
+    }
+
+    .section-sub {
+      font-size: 16px;
+      color: var(--text-muted);
+      margin-bottom: 64px;
+      max-width: 480px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--primary), var(--green));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .feature-card:hover {
+      border-color: var(--border-bright);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+
+    .feature-card:hover::before { opacity: 1; }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-sm);
+      background: var(--primary-glow);
+      border: 1px solid var(--border-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 20px;
+    }
+
+    .feature-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .feature-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    /* ============ DOWNLOAD ============ */
+    .download-section {
+      padding: 100px 24px;
+      text-align: center;
+    }
+
+    .download-card {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border-bright);
+      border-radius: 24px;
+      padding: 60px 48px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .download-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #6c63ff, #22d3a5, #ff6b6b);
+    }
+
+    .download-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, var(--primary-glow), transparent 70%);
+      pointer-events: none;
+    }
+
+    .download-icon {
+      font-size: 60px;
+      margin-bottom: 24px;
+      display: block;
+    }
+
+    .download-title {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+
+    .download-subtitle {
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-bottom: 40px;
+    }
+
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 44px;
+      background: linear-gradient(135deg, var(--primary) 0%, #a89dff 100%);
+      color: white;
+      border-radius: var(--radius);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 17px;
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn-download:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 50px var(--primary-glow);
+    }
+
+    .btn-download:active { transform: translateY(0); }
+
+    .download-arrow {
+      font-size: 20px;
+      transition: transform 0.3s;
+    }
+
+    .btn-download:hover .download-arrow { transform: translateY(3px); }
+
+    .download-meta {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+
+    .download-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    .download-meta-item span { font-size: 14px; }
+
+    /* ============ HOW IT WORKS ============ */
+    .how-it-works {
+      padding: 100px 24px;
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin-top: 60px;
+      position: relative;
+    }
+
+    .steps::before {
+      content: '';
+      position: absolute;
+      left: 31px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: linear-gradient(180deg, var(--primary), var(--green), transparent);
+    }
+
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+      text-align: left;
+      padding: 32px 0;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+
+    .step:last-child { border-bottom: none; }
+
+    .step-num {
+      width: 62px;
+      height: 62px;
+      min-width: 62px;
+      border: 1.5px solid var(--border-bright);
+      border-radius: 50%;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--primary);
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-content h3 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .step-content p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    /* ============ FAQ ============ */
+    .faq {
+      padding: 100px 24px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+
+    .faq-item.open { border-color: var(--border-bright); }
+
+    .faq-q {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      gap: 16px;
+      transition: background 0.2s;
+    }
+
+    .faq-q:hover { background: var(--primary-glow); }
+
+    .faq-chevron {
+      font-size: 18px;
+      color: var(--primary);
+      transition: transform 0.3s;
+      flex-shrink: 0;
+    }
+
+    .faq-item.open .faq-chevron { transform: rotate(45deg); }
+
+    .faq-a {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+    }
+
+    .faq-item.open .faq-a { max-height: 200px; }
+
+    .faq-a-inner {
+      padding: 0 24px 20px;
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* ============ FOOTER ============ */
+    footer {
+      padding: 48px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .footer-logo {
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 2px;
+      color: var(--text-muted);
+    }
+
+    .footer-copy {
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    /* ============ ANIMATIONS ============ */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============ RESPONSIVE ============ */
+    @media (max-width: 768px) {
+      nav { padding: 14px 20px; }
+      .stat-item { padding: 16px 24px; border-right: none; border-bottom: 1px solid var(--border); }
+      .stat-item:last-child { border-bottom: none; }
+      .stats-strip { flex-direction: column; }
+      .mockup-float-card { display: none; }
+      .features-grid { grid-template-columns: 1fr; }
+      .download-card { padding: 40px 24px; }
+      footer { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background orbs -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- ============ NAVBAR ============ -->
+  <nav>
+    <a href="#" class="nav-logo">
+      <div class="logo-badge">E·F</div>
+      <span class="logo-name">FINANZY</span>
+    </a>
+    <a href="#download" class="nav-cta" id="nav-download-btn">
+      ↓ Baixar APK
+    </a>
+  </nav>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">
+        <span>●</span> VERSÃO 1.0 &nbsp;·&nbsp; GRATUITO PARA ANDROID
+      </div>
+      <h1>
+        Controle suas <span class="gradient-text">finanças</span><br />
+        com Inteligência Artificial
+      </h1>
+      <p class="hero-sub">
+        Finanzy é o organizador financeiro pessoal que usa IA para analisar seus gastos, 
+        sugerir economias e sincronizar seus dados na nuvem em qualquer dispositivo.
+      </p>
+      <div class="hero-actions">
+        <a href="#download" class="btn-primary" id="hero-download-btn">
+          <span>⬇</span> Baixar Gratuitamente
+        </a>
+        <a href="#features" class="btn-secondary">
+          Ver Recursos →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STATS ============ -->
+  <div class="stats-strip fade-up">
+    <div class="stat-item">
+      <div class="stat-value">100%</div>
+      <div class="stat-label">Gratuito</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">IA</div>
+      <div class="stat-label">Assistente EcoFin</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">☁️</div>
+      <div class="stat-label">Nuvem Firebase</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">🔒</div>
+      <div class="stat-label">Dados Privados</div>
+    </div>
+  </div>
+
+  <!-- ============ MOCKUP ============ -->
+  <div class="mockup-section fade-up">
+    <div class="mockup-container">
+      <!-- Float cards -->
+      <div class="mockup-float-card left">
+        <div class="float-label">RECEITAS</div>
+        <div class="float-value green">+R$ 6.800</div>
+      </div>
+      <div class="mockup-float-card right">
+        <div class="float-label">GASTOS</div>
+        <div class="float-value coral">-R$ 2.550</div>
+      </div>
+      <!-- Phone frame -->
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <img src="finanzy_mockup_1780593301783.png" alt="Screenshot do aplicativo Finanzy" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ FEATURES ============ -->
+  <section class="features" id="features">
+    <div class="fade-up">
+      <div class="section-label">RECURSOS</div>
+      <h2>Tudo que você precisa para <span class="gradient-text">crescer financeiro</span></h2>
+      <p class="section-sub">Uma plataforma completa de gestão de finanças pessoais, 100% offline-first, com sincronização em nuvem.</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card fade-up">
+        <div class="feature-icon">🤖</div>
+        <div class="feature-title">EcoFin AI Chat</div>
+        <div class="feature-desc">Converse com nossa IA especializada em finanças. Ela detecta automaticamente gastos e receitas na conversa e já adiciona ao seu painel.</div>
+      </div>
+      <div class="feature-card fade-up">
+        <div class="feature-icon">☁️</div>
+        <div class="feature-title">Nuvem em Tempo Real</div>
+        <div class="feature-desc">Acesse seus dados de qualquer dispositivo. Tudo sincroniza com o Firebase na nuvem com criptografia e privacidade total.</div>
+      </div>
+      <div class="feature-card fade-up">
+        <div class="feature-icon">📊</div>
+        <div class="feature-title">Painel de Controle</div>
+        <div class="feature-desc">Veja receitas, despesas e saldo de forma clara. Gráficos por categoria e filtros mensais para identificar onde você gasta mais.</div>
+      </div>
+      <div class="feature-card fade-up">
+        <div class="feature-icon">📅</div>
+        <div class="feature-title">Contas Mensais</div>
+        <div class="feature-desc">Cadastre contas recorrentes como aluguel, streaming e internet. Receba lembretes e sincronize com o Google Agenda automaticamente.</div>
+      </div>
+      <div class="feature-card fade-up">
+        <div class="feature-icon">🎯</div>
+        <div class="feature-title">Caixinhas de Poupança</div>
+        <div class="feature-desc">Crie objetivos personalizados de economia, deposite e retire manualmente. Ideal para guardar para viagens, eletrodomésticos e muito mais.</div>
+      </div>
+      <div class="feature-card fade-up">
+        <div class="feature-icon">🔐</div>
+        <div class="feature-title">Conta Segura</div>
+        <div class="feature-desc">Autenticação de e-mail e senha com Firebase Auth. Seus dados são 100% privados — nenhuma outra pessoa consegue acessar suas finanças.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW IT WORKS ============ -->
+  <section class="how-it-works" id="como-funciona">
+    <div class="fade-up">
+      <div class="section-label">COMO FUNCIONA</div>
+      <h2>Pronto em <span class="gradient-text">3 passos simples</span></h2>
+    </div>
+
+    <div class="steps">
+      <div class="step fade-up">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <h3>Baixe e Instale o APK</h3>
+          <p>Faça o download do arquivo APK diretamente aqui no site. Você precisará ativar a opção "Fontes desconhecidas" nas configurações do seu Android para instalar.</p>
+        </div>
+      </div>
+      <div class="step fade-up">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <h3>Crie sua Conta Gratuita</h3>
+          <p>Cadastre seu e-mail e senha no aplicativo. Sua conta é criada instantaneamente no Firebase, pronta para sincronizar entre vários dispositivos.</p>
+        </div>
+      </div>
+      <div class="step fade-up">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <h3>Comece a Organizar</h3>
+          <p>Adicione seus ganhos e gastos, crie caixinhas de poupança, cadastre suas contas mensais e converse com a IA para ter dicas personalizadas!</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DOWNLOAD ============ -->
+  <section class="download-section" id="download">
+    <div class="download-card fade-up">
+      <div class="download-glow"></div>
+      <span class="download-icon">📱</span>
+      <div class="download-title">Baixar <span class="gradient-text">Finanzy</span></div>
+      <div class="download-subtitle">Para Android &bull; Versão 1.0 &bull; Gratuito</div>
+      <a href="https://www.mediafire.com/file/5v9a8632y4hgyup/Finantra.apk/file" class="btn-download" id="apk-download-link" target="_blank" rel="noopener">
+        <span>⬇</span>
+        Baixar APK Agora
+        <span class="download-arrow">↓</span>
+      </a>
+      <div class="download-meta">
+        <div class="download-meta-item">
+          <span>✅</span> Android 7.0+
+        </div>
+        <div class="download-meta-item">
+          <span>✅</span> Sem anúncios
+        </div>
+        <div class="download-meta-item">
+          <span>✅</span> 100% Gratuito
+        </div>
+        <div class="download-meta-item">
+          <span>✅</span> Dados privados
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section class="faq" id="faq">
+    <div class="fade-up" style="text-align: center; margin-bottom: 60px;">
+      <div class="section-label">DÚVIDAS</div>
+      <h2>Perguntas <span class="gradient-text">frequentes</span></h2>
+    </div>
+
+    <div class="faq-item fade-up">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        É seguro instalar APK fora da Play Store?
+        <span class="faq-chevron">+</span>
+      </button>
+      <div class="faq-a">
+        <div class="faq-a-inner">
+          Sim! O APK do Finanzy foi compilado diretamente do código-fonte por nós. Todos os dados financeiros ficam salvos no seu dispositivo e na sua conta Firebase privada. Nenhum dado é compartilhado com terceiros.
+        </div>
+      </div>
+    </div>
+
+    <div class="faq-item fade-up">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        O aplicativo tem acesso à minha conta bancária?
+        <span class="faq-chevron">+</span>
+      </button>
+      <div class="faq-a">
+        <div class="faq-a-inner">
+          Não. O Finanzy é 100% manual e privado. Você registra seus ganhos e gastos manualmente, sem nenhuma integração com bancos ou cartões. Isso garante total privacidade e segurança das suas finanças.
+        </div>
+      </div>
+    </div>
+
+    <div class="faq-item fade-up">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        Como funciona a sincronização na nuvem?
+        <span class="faq-chevron">+</span>
+      </button>
+      <div class="faq-a">
+        <div class="faq-a-inner">
+          Após criar sua conta com e-mail e senha, seus dados são automaticamente salvos no Firebase Firestore. Ao fazer login em outro celular com o mesmo e-mail, todas as transações e contas mensais são restauradas instantaneamente.
+        </div>
+      </div>
+    </div>
+
+    <div class="faq-item fade-up">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        O app funciona sem internet?
+        <span class="faq-chevron">+</span>
+      </button>
+      <div class="faq-a">
+        <div class="faq-a-inner">
+          Sim! O Finanzy funciona 100% offline. Todos os dados são salvos localmente no seu celular primeiro. Quando houver conexão, a sincronização com a nuvem acontece automaticamente em segundo plano.
+        </div>
+      </div>
+    </div>
+
+    <div class="faq-item fade-up">
+      <button class="faq-q" onclick="toggleFaq(this)">
+        O EcoFinanzy AI é realmente inteligente?
+        <span class="faq-chevron">+</span>
+      </button>
+      <div class="faq-a">
+        <div class="faq-a-inner">
+          Sim! O EcoFinanzy é uma AI da Finanzy integrada ao app. Ele lê suas transações cadastradas e dá conselhos personalizados. Além disso, se você falar "gastei R$ 30 no almoço", ele detecta automaticamente e já adiciona o gasto ao seu painel!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer>
+    <div class="footer-logo">FINANZY</div>
+    <div class="footer-copy">© 2025 Finanzy.</div>
+  </footer>
+
+  <script>
+    // FAQ toggle
+    function toggleFaq(btn) {
+      const item = btn.closest('.faq-item');
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    }
+
+    // Scroll animation
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+      link.addEventListener('click', e => {
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+
+    // Download button pulse effect
+    const dlBtn = document.querySelector('.btn-download');
+    if (dlBtn) {
+      setInterval(() => {
+        dlBtn.style.boxShadow = '0 0 0 0 rgba(108,99,255,0.6)';
+        dlBtn.animate([
+          { boxShadow: '0 0 0 0 rgba(108,99,255,0.6)' },
+          { boxShadow: '0 0 0 16px rgba(108,99,255,0)' }
+        ], { duration: 1200, easing: 'ease-out' });
+      }, 2400);
+    }
+  </script>
+</body>
+</html>
